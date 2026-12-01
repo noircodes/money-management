@@ -14,7 +14,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   toggleTheme: () => {},
 });
 
-const STORAGE_KEY = "lembarkas_theme_v1";
+const STORAGE_KEY = "cashflow_theme_v1";
 const listeners = new Set<() => void>();
 
 function subscribeTheme(callback: () => void): () => void {

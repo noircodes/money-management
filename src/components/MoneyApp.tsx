@@ -211,7 +211,7 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="font-serif-display text-xl sm:text-2xl font-semibold tracking-tight block">
-              LembarKas
+              Cash Flow
             </span>
             <span className="text-xs truncate block" style={{ color: "var(--ink-muted)" }}>
               {session.fullName} ({session.provider === "google" ? "Google" : session.provider === "email" ? "Email" : "Lokal"})

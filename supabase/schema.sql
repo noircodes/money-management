@@ -1,4 +1,4 @@
--- LembarKas Supabase Schema
+-- Cash Flow Supabase Schema
 -- Jalankan SQL ini di Supabase Dashboard -> SQL Editor
 
 -- Sumber Akun / Bank / E-Wallet / Tunai milik user

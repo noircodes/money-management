@@ -1,4 +1,4 @@
-# DESIGN.md - LembarKas
+# DESIGN.md - Cash Flow
 
 ## Design Read
 Reading this as: Personal finance ledger web app for Indonesian everyday and freelance users, in a calm modern editorial cashbook style, dial ENERGY 1 / RHYTHM 2 / MOTION 1.
@@ -11,7 +11,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 - **MOTION 1 (Hover states only)**: Subtle state transitions on hover, focus, tabs, and modal/drawer open-close; no looping or bounce animations.
 
 ## Brand Identity & Motif
-- **Product Name**: LembarKas (text wordmark in Newsreader editorial serif, no invented decorative icon).
+- **Product Name**: Cash Flow (text wordmark in Newsreader editorial serif, no invented decorative icon).
 - **Identity Motif**: Ledger horizontal rule (`border-b` / `border-t`) separating accounting totals and ledger sections, echoing a physical cashbook.
 - **Theme**: Working Light ("Kertas Hangat") and Dark ("Tinta Malam") toggle persisted per user browser, with Light as default for readability of financial figures.
 

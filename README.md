@@ -1,4 +1,4 @@
-# LembarKas
+# Cash Flow
 
 Aplikasi web manajemen keuangan pribadi berbasis **Next.js (App Router) + Tailwind CSS + Supabase (Auth + PostgreSQL)** yang mudah dan gratis di-deploy ke **Vercel** dan **Supabase Free Tier**.
 
@@ -37,7 +37,7 @@ Aplikasi web manajemen keuangan pribadi berbasis **Next.js (App Router) + Tailwi
 2. Masukkan Authorized Redirect URI milik Supabase:
    `https://<project-ref>.supabase.co/auth/v1/callback`
 3. Di Supabase Dashboard, buka **Authentication > Providers > Google**, aktifkan provider, lalu tempel **Client ID** dan **Client Secret**.
-4. Di **Authentication > URL Configuration**, tambahkan URL aplikasi Vercel Anda (mis. `https://lembarkas.vercel.app/**`) ke daftar **Redirect URLs**.
+4. Di **Authentication > URL Configuration**, tambahkan URL aplikasi Vercel Anda (mis. `https://cash-flow.vercel.app/**`) ke daftar **Redirect URLs**.
 
 ### 3. Deploy ke Vercel (Gratis)
 1. Push repositori ini ke GitHub.

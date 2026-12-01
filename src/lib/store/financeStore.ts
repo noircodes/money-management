@@ -40,9 +40,9 @@ export interface CreateTransactionInput {
   transactionDate: string;
 }
 
-const LOCAL_USERS_KEY = "lembarkas_local_users_v1";
-const LOCAL_SESSION_KEY = "lembarkas_local_session_v1";
-const LOCAL_LEDGER_PREFIX = "lembarkas_local_ledger_v1_";
+const LOCAL_USERS_KEY = "cashflow_local_users_v1";
+const LOCAL_SESSION_KEY = "cashflow_local_session_v1";
+const LOCAL_LEDGER_PREFIX = "cashflow_local_ledger_v1_";
 
 interface LocalUserRecord {
   id: string;

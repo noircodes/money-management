@@ -12,7 +12,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 export const metadata: Metadata = {
-  title: "LembarKas - Buku Kas & Laporan Keuangan Pribadi",
+  title: "Cash Flow - Buku Kas & Laporan Keuangan Pribadi",
   description:
     "Catat pemasukan, pengeluaran, kategori bebas, dan saldo tiap rekening bank atau e-wallet dalam satu buku kas yang rapi.",
 };

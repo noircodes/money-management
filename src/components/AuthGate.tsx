@@ -115,7 +115,7 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
         style={{ borderColor: "var(--divider)" }}
       >
         <span className="font-serif-display text-2xl font-semibold tracking-tight">
-          LembarKas
+          Cash Flow
         </span>
         <button
           type="button"
