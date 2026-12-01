@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #FAF8F5;
+  --surface: #FFFFFF;
+  --muted-surface: #F2EFE9;
+  --divider: #DDD7CD;
+  --border-control: #8C857B;
+  --ink: #1C1B18;
+  --ink-muted: #57534E;
+  --income: #166534;
+  --income-bg: #ECFDF3;
+  --expense: #B42318;
+  --expense-bg: #FEF2F2;
+  --accent: #1E40AF;
+  --accent-ink: #FFFFFF;
+}
+
+.dark {
+  --bg: #121110;
+  --surface: #1B1A17;
+  --muted-surface: #252320;
+  --divider: #38342E;
+  --border-control: #7A7469;
+  --ink: #F5F2EC;
+  --ink-muted: #B8B2A6;
+  --income: #4ADE80;
+  --income-bg: #14291E;
+  --expense: #FCA5A5;
+  --expense-bg: #2D1616;
+  --accent: #93C5FD;
+  --accent-ink: #0F172A;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-serif-display {
+  font-family: "Newsreader", Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-card {
+  background-color: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+}
+
+.control-input {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  min-height: 44px;
+}
+
+.control-input::placeholder {
+  color: var(--ink-muted);
+}
