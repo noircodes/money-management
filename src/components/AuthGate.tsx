@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState } from "react";
 import {
   AlertGlyph,
@@ -8,6 +9,7 @@ import {
   SunIcon,
 } from "@/components/Icons";
 import { useTheme } from "@/components/ThemeProvider";
+import { isNativePlatform } from "@/lib/mobile/capacitorBridge";
 import {
   isCloudMode,
   signInLocalPreviewAccount,
@@ -20,24 +22,37 @@ import type { UserSession } from "@/types/finance";
 interface AuthGateProps {
   onAuthenticated: (session: UserSession) => void;
   initialAuthError?: string | null;
+  onClearInitialError?: () => void;
 }
 
-export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
+export function AuthGate({
+  onAuthenticated,
+  initialAuthError,
+  onClearInitialError,
+}: AuthGateProps) {
   const { theme, toggleTheme } = useTheme();
   const cloudEnabled = isCloudMode();
+  const nativeApp = typeof window !== "undefined" && isNativePlatform();
 
   const [mode, setMode] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(initialAuthError ?? null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [showGoogleGuide, setShowGoogleGuide] = useState(false);
 
+  const visibleError = errorMsg ?? initialAuthError ?? null;
+
+  function clearErrors() {
+    setErrorMsg(null);
+    onClearInitialError?.();
+  }
+
   async function handleEmailSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErrorMsg(null);
+    clearErrors();
     setInfoMsg(null);
 
     if (!email.trim() || !email.includes("@")) {
@@ -78,7 +93,7 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
   }
 
   async function handleGoogleLogin() {
-    setErrorMsg(null);
+    clearErrors();
     setInfoMsg(null);
     setLoading(true);
     try {
@@ -96,7 +111,7 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
   }
 
   async function handleLocalPreview() {
-    setErrorMsg(null);
+    clearErrors();
     setLoading(true);
     try {
       const session = await signInLocalPreviewAccount();
@@ -111,8 +126,11 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
   return (
     <div className="min-h-dvh flex flex-col">
       <header
-        className="border-b px-4 sm:px-8 py-4 flex items-center justify-between"
-        style={{ borderColor: "var(--divider)" }}
+        className="sticky top-0 z-30 border-b px-4 sm:px-8 pb-3.5 pt-[calc(var(--safe-top)+0.875rem)] flex items-center justify-between"
+        style={{
+          borderColor: "var(--divider)",
+          backgroundColor: "var(--bg)",
+        }}
       >
         <span className="font-serif-display text-2xl font-semibold tracking-tight">
           Cash Flow
@@ -133,7 +151,7 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
         </button>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-8 py-8 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-8 pt-8 pb-[calc(2rem+var(--safe-bottom))] sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         <section className="lg:col-span-6 space-y-6 pt-2">
           <h1
             className="font-serif-display font-semibold leading-tight tracking-tight"
@@ -200,8 +218,9 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
               >
                 <p className="font-semibold">Mode Penyimpanan Lokal Aktif</p>
                 <p style={{ color: "var(--ink-muted)" }}>
-                  Kredensial Supabase belum diisi di <code>.env.local</code>. Akun email disimpan di
-                  browser ini, dan akun uji lokal tersedia di bawah.
+                  Kredensial Supabase belum diisi di <code>.env.local</code>. Akun email disimpan di{" "}
+                  {nativeApp ? "perangkat ini" : "browser ini"}, dan akun uji lokal tersedia di
+                  bawah.
                 </p>
               </div>
             )}
@@ -218,7 +237,7 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
                 aria-selected={mode === "login"}
                 onClick={() => {
                   setMode("login");
-                  setErrorMsg(null);
+                  clearErrors();
                 }}
                 className="min-h-[44px] rounded-md text-sm font-semibold transition-colors"
                 style={
@@ -239,7 +258,7 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
                 aria-selected={mode === "register"}
                 onClick={() => {
                   setMode("register");
-                  setErrorMsg(null);
+                  clearErrors();
                 }}
                 className="min-h-[44px] rounded-md text-sm font-semibold transition-colors"
                 style={
@@ -256,7 +275,7 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
               </button>
             </div>
 
-            {errorMsg && (
+            {visibleError && (
               <div
                 role="alert"
                 className="rounded-md border p-3.5 text-sm flex items-start gap-2.5"
@@ -267,7 +286,7 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
                 }}
               >
                 <AlertGlyph className="h-4 w-4 mt-0.5 shrink-0" />
-                <span>{errorMsg}</span>
+                <span>{visibleError}</span>
               </div>
             )}
 
@@ -419,6 +438,16 @@ export function AuthGate({ onAuthenticated, initialAuthError }: AuthGateProps) {
                 </button>
               </div>
             )}
+
+            <div className="pt-2 border-t text-center" style={{ borderColor: "var(--divider)" }}>
+              <Link
+                href="/privacy"
+                className="text-xs underline underline-offset-4"
+                style={{ color: "var(--ink-muted)" }}
+              >
+                Kebijakan Privasi
+              </Link>
+            </div>
           </div>
         </section>
       </main>

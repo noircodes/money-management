@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AuthGate } from "@/components/AuthGate";
 import { AlertGlyph, MoonIcon, PlusGlyph, SunIcon } from "@/components/Icons";
 import { ManageAccountsCategories } from "@/components/ManageAccountsCategories";
@@ -9,12 +9,19 @@ import { useTheme } from "@/components/ThemeProvider";
 import { TransactionModal } from "@/components/TransactionModal";
 import { TransactionsTable } from "@/components/TransactionsTable";
 import {
+  exitNativeApp,
+  hideNativeSplash,
+  isNativePlatform,
+  setupNativeAppListeners,
+} from "@/lib/mobile/capacitorBridge";
+import {
   createAccountRecord,
   createCategoryRecord,
   createTransactionRecord,
   deleteAccountRecord,
   deleteCategoryRecord,
   deleteTransactionRecord,
+  exchangeOAuthCode,
   getActiveSession,
   isCloudMode,
   loadUserLedger,
@@ -38,9 +45,11 @@ type ActiveTab = "reports" | "transactions" | "manage";
 export function MoneyApp({ initialAuthError }: { initialAuthError?: string | null }) {
   const { theme, toggleTheme } = useTheme();
   const cloudEnabled = isCloudMode();
+  const nativeApp = typeof window !== "undefined" && isNativePlatform();
 
   const [booting, setBooting] = useState(true);
   const [session, setSession] = useState<UserSession | null>(null);
+  const [authError, setAuthError] = useState<string | null>(initialAuthError ?? null);
 
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -55,6 +64,20 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [sampleLoading, setSampleLoading] = useState(false);
+
+  const navStateRef = useRef({
+    txModalOpen: false,
+    activeTab: "reports" as ActiveTab,
+    hasSession: false,
+  });
+
+  useEffect(() => {
+    navStateRef.current = {
+      txModalOpen,
+      activeTab,
+      hasSession: session !== null,
+    };
+  }, [txModalOpen, activeTab, session]);
 
   const refreshLedger = useCallback(async (userId: string) => {
     setLedgerLoading(true);
@@ -73,28 +96,75 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
 
   useEffect(() => {
     let active = true;
+
     getActiveSession()
       .then((found) => {
         if (!active) return;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("auth_error") === "oauth_failed") {
+          setAuthError("Autentikasi Google gagal diselesaikan. Silakan coba masuk kembali.");
+          window.history.replaceState({}, "", window.location.pathname);
+        }
         setSession(found);
         if (found) {
           return refreshLedger(found.id);
         }
       })
       .finally(() => {
-        if (active) setBooting(false);
+        if (active) {
+          setBooting(false);
+          hideNativeSplash();
+        }
       });
     return () => {
       active = false;
     };
   }, [refreshLedger]);
 
-  async function handleAuthenticated(nextSession: UserSession) {
-    setSession(nextSession);
-    setSelectedAccountId("all");
-    setActiveTab("reports");
-    await refreshLedger(nextSession.id);
-  }
+  const handleAuthenticated = useCallback(
+    async (nextSession: UserSession) => {
+      setAuthError(null);
+      setSession(nextSession);
+      setSelectedAccountId("all");
+      setActiveTab("reports");
+      await refreshLedger(nextSession.id);
+    },
+    [refreshLedger]
+  );
+
+  useEffect(() => {
+    return setupNativeAppListeners({
+      onOAuthCallback: async (code, errMsg) => {
+        if (errMsg) {
+          setAuthError(errMsg);
+          return;
+        }
+        if (!code) return;
+        try {
+          const nextSession = await exchangeOAuthCode(code);
+          await handleAuthenticated(nextSession);
+        } catch (err) {
+          setAuthError(
+            err instanceof Error
+              ? err.message
+              : "Autentikasi Google gagal diselesaikan."
+          );
+        }
+      },
+      onBackButton: () => {
+        const state = navStateRef.current;
+        if (state.txModalOpen) {
+          setTxModalOpen(false);
+          return;
+        }
+        if (state.hasSession && state.activeTab !== "reports") {
+          setActiveTab("reports");
+          return;
+        }
+        exitNativeApp();
+      },
+    });
+  }, [handleAuthenticated]);
 
   async function handleSignOut() {
     await signOutSession();
@@ -181,7 +251,7 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
 
   if (booting) {
     return (
-      <div className="min-h-dvh flex items-center justify-center p-6">
+      <div className="min-h-dvh flex items-center justify-center p-6 pt-[calc(var(--safe-top)+1.5rem)] pb-[calc(var(--safe-bottom)+1.5rem)]">
         <div className="ledger-card px-6 py-5 text-sm font-medium" role="status">
           Memeriksa sesi buku kas...
         </div>
@@ -193,7 +263,8 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
     return (
       <AuthGate
         onAuthenticated={handleAuthenticated}
-        initialAuthError={initialAuthError}
+        initialAuthError={authError}
+        onClearInitialError={() => setAuthError(null)}
       />
     );
   }
@@ -202,7 +273,7 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
     <div className="min-h-dvh flex flex-col">
       {/* Top Header */}
       <header
-        className="sticky top-0 z-30 border-b backdrop-blur-sm"
+        className="sticky top-0 z-30 border-b backdrop-blur-sm pt-[var(--safe-top)]"
         style={{
           borderColor: "var(--divider)",
           backgroundColor: theme === "dark" ? "rgba(18, 17, 16, 0.92)" : "rgba(250, 248, 245, 0.92)",
@@ -296,7 +367,7 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 pt-6 pb-28 md:pb-12 space-y-6">
+      <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 pt-6 pb-[calc(7rem+var(--safe-bottom))] md:pb-12 space-y-6">
         {!cloudEnabled && (
           <div
             className="rounded-md border px-4 py-2.5 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2"
@@ -307,7 +378,8 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
             }}
           >
             <span>
-              Berjalan dalam <strong>Mode Penyimpanan Lokal</strong> (data tersimpan di browser ini).
+              Berjalan dalam <strong>Mode Penyimpanan Lokal</strong> (data tersimpan di{" "}
+              {nativeApp ? "perangkat ini" : "browser ini"}).
             </span>
             <span>
               Untuk sinkronisasi cloud & Google Login, isi <code>.env.local</code> dengan URL dan
@@ -410,7 +482,7 @@ export function MoneyApp({ initialAuthError }: { initialAuthError?: string | nul
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi seluler"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-4 gap-1.5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t px-2 pt-1.5 pb-[max(0.5rem,var(--safe-bottom))] grid grid-cols-4 gap-1.5"
         style={{
           backgroundColor: "var(--surface)",
           borderColor: "var(--divider)",

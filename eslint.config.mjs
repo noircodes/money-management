@@ -1,6 +1,12 @@
 import coreWebVitals from "eslint-config-next/core-web-vitals";
 import typescript from "eslint-config-next/typescript";
 
-const eslintConfig = [...coreWebVitals, ...typescript];
+const eslintConfig = [
+  {
+    ignores: ["android/**", "out/**", ".next/**"],
+  },
+  ...coreWebVitals,
+  ...typescript,
+];
 
 export default eslintConfig;

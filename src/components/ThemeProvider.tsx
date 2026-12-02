@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import { syncStatusBarWithTheme } from "@/lib/mobile/capacitorBridge";
 
 type Theme = "light" | "dark";
 
@@ -47,12 +48,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    syncStatusBarWithTheme(theme);
   }, [theme]);
 
   function toggleTheme() {
     const next: Theme = theme === "light" ? "dark" : "light";
     window.localStorage.setItem(STORAGE_KEY, next);
     document.documentElement.classList.toggle("dark", next === "dark");
+    syncStatusBarWithTheme(next);
     listeners.forEach((fn) => fn());
   }
 

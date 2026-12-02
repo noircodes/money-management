@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/newsreader/500.css";
 import "@fontsource/newsreader/600.css";
 import "@fontsource/plus-jakarta-sans/400.css";
@@ -15,6 +15,16 @@ export const metadata: Metadata = {
   title: "Cash Flow - Buku Kas & Laporan Keuangan Pribadi",
   description:
     "Catat pemasukan, pengeluaran, kategori bebas, dan saldo tiap rekening bank atau e-wallet dalam satu buku kas yang rapi.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#121110" },
+  ],
 };
 
 export default function RootLayout({

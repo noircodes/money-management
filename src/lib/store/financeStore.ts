@@ -1,5 +1,10 @@
 import { STARTER_CATEGORIES } from "@/lib/defaults";
 import { getTodayIso } from "@/lib/format";
+import {
+  ANDROID_OAUTH_REDIRECT,
+  isNativePlatform,
+  openOAuthInSystemBrowser,
+} from "@/lib/mobile/capacitorBridge";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type {
@@ -221,7 +226,11 @@ export async function signUpWithEmailPassword(
       options: {
         data: { full_name: cleanName },
         emailRedirectTo:
-          typeof window !== "undefined" ? `${window.location.origin}/auth/callback` : undefined,
+          typeof window !== "undefined"
+            ? isNativePlatform()
+              ? ANDROID_OAUTH_REDIRECT
+              : `${window.location.origin}/auth/callback`
+            : undefined,
       },
     });
     if (error) throw new Error(error.message);
@@ -266,6 +275,20 @@ export async function signInWithGoogleOAuth(): Promise<void> {
   if (!supabase) {
     throw new Error("SUPABASE_NOT_CONFIGURED");
   }
+  if (isNativePlatform()) {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: ANDROID_OAUTH_REDIRECT,
+        skipBrowserRedirect: true,
+      },
+    });
+    if (error) throw new Error(error.message);
+    if (!data?.url) throw new Error("URL autentikasi Google tidak tersedia.");
+    await openOAuthInSystemBrowser(data.url);
+    return;
+  }
+
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
@@ -273,6 +296,28 @@ export async function signInWithGoogleOAuth(): Promise<void> {
     },
   });
   if (error) throw new Error(error.message);
+}
+
+export async function exchangeOAuthCode(code: string): Promise<UserSession> {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) {
+    throw new Error("SUPABASE_NOT_CONFIGURED");
+  }
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw new Error(error.message);
+  if (!data.user) throw new Error("Sesi pengguna tidak ditemukan.");
+  const provider = data.user.app_metadata?.provider === "google" ? "google" : "email";
+  const fullName =
+    (data.user.user_metadata?.full_name as string | undefined) ||
+    (data.user.user_metadata?.name as string | undefined) ||
+    data.user.email?.split("@")[0] ||
+    "Pengguna";
+  return {
+    id: data.user.id,
+    email: data.user.email ?? "",
+    fullName,
+    provider,
+  };
 }
 
 export async function signInLocalPreviewAccount(): Promise<UserSession> {

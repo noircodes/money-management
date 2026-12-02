@@ -175,7 +175,7 @@ export function TransactionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 pt-[var(--safe-top)] sm:p-4 bg-black/50"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -184,7 +184,7 @@ export function TransactionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="tx-modal-title"
-        className="w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto rounded-t-xl sm:rounded-lg border p-5 sm:p-6 shadow-xl space-y-5"
+        className="w-full sm:max-w-lg max-h-[92dvh] overflow-y-auto rounded-t-xl sm:rounded-lg border p-5 pb-[calc(1.25rem+var(--safe-bottom))] sm:p-6 shadow-xl space-y-5"
         style={{
           backgroundColor: "var(--surface)",
           borderColor: "var(--divider)",

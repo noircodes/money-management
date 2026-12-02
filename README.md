@@ -46,3 +46,16 @@ Aplikasi web manajemen keuangan pribadi berbasis **Next.js (App Router) + Tailwi
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 4. Klik **Deploy**.
+
+## Aplikasi Mobile Android (Google Play Store)
+Proyek ini sudah dikonfigurasi menggunakan **Capacitor Android** (`com.cashflow.app`) yang siap di-build menjadi file `.aab` untuk Google Play Store.
+
+- Sinkronkan perubahan web ke proyek Android:
+  ```bash
+  npm run build:mobile
+  ```
+- Buka proyek Android di Android Studio:
+  ```bash
+  npm run cap:open
+  ```
+- Lihat panduan lengkap signing keystore, build `.aab` (lokal atau via GitHub Actions), dan upload ke Play Console di [PLAYSTORE_GUIDE.md](PLAYSTORE_GUIDE.md).
